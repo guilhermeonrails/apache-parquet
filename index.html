@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entender o Apache Parquet vs CSV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        code { font-family: 'Fira Code', monospace; }
+        .gradient-bg { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Hero Section -->
+    <header class="gradient-bg text-white py-16 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-5xl font-extrabold mb-4">Parquet vs CSV</h1>
+            <p class="text-xl text-slate-300">Por que razão o formato colunar é superior aos ficheiros de texto tradicionais em Big Data.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-12 px-6">
+        
+        <!-- Definição -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b-2 border-blue-500 pb-2">O que é o Apache Parquet?</h2>
+            <p class="text-lg leading-relaxed mb-4">
+                O Apache Parquet é um formato de armazenamento colunar. Enquanto o CSV armazena dados como texto simples linha por linha, o Parquet organiza os dados por colunas e utiliza uma estrutura binária.
+            </p>
+            <p class="text-lg leading-relaxed">
+                Isto significa que, para ler apenas a coluna "Preço" num ficheiro com 100 colunas, o motor de processamento (como o Spark) não precisa de processar o ficheiro inteiro (como faria com um CSV), mas apenas a parte específica onde essa coluna reside.
+            </p>
+        </section>
+
+        <!-- Origem e História -->
+        <section class="mb-16 bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900">Origem e História</h2>
+            <div class="space-y-4 text-lg leading-relaxed">
+                <p>
+                    <span class="font-semibold text-blue-600">Quando:</span> O projeto foi lançado oficialmente em 2013.
+                </p>
+                <p>
+                    <span class="font-semibold text-blue-600">Quem:</span> Foi desenvolvido através de uma colaboração conjunta entre o Twitter e a Cloudera. Mais tarde, tornou-se um projeto de alto nível da Apache Software Foundation.
+                </p>
+                <p>
+                    <span class="font-semibold text-blue-600">Porquê:</span> Antes do Parquet, o ecossistema Hadoop carecia de um formato de armazenamento colunar padronizado que fosse eficiente e independente de linguagem. 
+                </p>
+                <p class="bg-slate-50 p-4 rounded-lg italic border-l-4 border-slate-300">
+                    "O objetivo principal era criar um formato que permitisse que diferentes ferramentas de processamento (como Impala, Spark, Hive e Pig) pudessem partilhar os mesmos dados colunares de alto desempenho sem necessidade de conversões pesadas."
+                </p>
+            </div>
+        </section>
+
+        <!-- Comparação -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900">Comparativo Direto</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-slate-400">
+                    <h3 class="text-xl font-bold mb-4">CSV (Ficheiro de Texto)</h3>
+                    <ul class="space-y-2 text-slate-600">
+                        <li>• Todos os dados são tratados como strings (lento para converter).</li>
+                        <li>• Não suporta compressão nativa eficiente.</li>
+                        <li>• Ocupa muito espaço em disco.</li>
+                        <li>• Requer leitura total do ficheiro para qualquer filtro.</li>
+                        <li>• Esquema de dados fraco ou inexistente.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-500">
+                    <h3 class="text-xl font-bold mb-4">Parquet (Binário Colunar)</h3>
+                    <ul class="space-y-2 text-slate-600">
+                        <li>• Preserva tipos de dados nativos (Integers, Dates, etc.).</li>
+                        <li>• Compressão integrada de alto desempenho (Snappy/Gzip).</li>
+                        <li>• Metadados integrados (min/max por bloco de dados).</li>
+                        <li>• Leitura seletiva de colunas (Projection).</li>
+                        <li>• Esquema de dados rígido e auto-descritivo.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quando NÃO usar -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900">Quando não usar o Parquet?</h2>
+            <p class="text-lg mb-6">Embora seja poderoso, o Parquet não é uma solução mágica para todos os cenários. Evite-o nestas situações:</p>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="p-6 bg-red-50 border-l-4 border-red-500 rounded-r-xl">
+                    <h3 class="font-bold text-red-700 mb-2">Escrita de Linha em Linha</h3>
+                    <p class="text-sm text-red-900">O Parquet é otimizado para escritas em massa (batch). Tentar escrever uma linha de cada vez (como em streams de baixa latência) é extremamente ineficiente devido ao custo de criar metadados colunares.</p>
+                </div>
+                <div class="p-6 bg-red-50 border-l-4 border-red-500 rounded-r-xl">
+                    <h3 class="font-bold text-red-700 mb-2">Pequenos Volumes de Dados</h3>
+                    <p class="text-sm text-red-900">Para ficheiros com poucos kilobytes ou algumas centenas de linhas, o overhead dos metadados e da estrutura binária torna o Parquet mais pesado do que um simples CSV ou JSON.</p>
+                </div>
+                <div class="p-6 bg-red-50 border-l-4 border-red-500 rounded-r-xl">
+                    <h3 class="font-bold text-red-700 mb-2">Necessidade de Leitura Humana</h3>
+                    <p class="text-sm text-red-900">Sendo um formato binário, não pode abrir um ficheiro Parquet num editor de texto comum para verificar rapidamente os dados. Requer ferramentas específicas para ser lido.</p>
+                </div>
+                <div class="p-6 bg-red-50 border-l-4 border-red-500 rounded-r-xl">
+                    <h3 class="font-bold text-red-700 mb-2">Atualizações Frequentes</h3>
+                    <p class="text-sm text-red-900">O Parquet é imutável por design. Se precisar de atualizar ou apagar registos individuais constantemente, terá de reescrever ficheiros inteiros, o que é proibitivo em termos de performance.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vantagens -->
+        <section class="mb-16 bg-blue-900 text-white p-8 rounded-2xl shadow-xl">
+            <h2 class="text-3xl font-bold mb-6">Vantagens e Quando Usar</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-blue-300 italic">Principais Benefícios</h3>
+                    <ul class="list-disc list-inside space-y-2 opacity-90">
+                        <li>Velocidade: Até 10x mais rápido que o CSV em consultas complexas devido ao Predicate Pushdown.</li>
+                        <li>Custo: Redução drástica na ocupação em Cloud Storage, baixando custos de armazenamento.</li>
+                        <li>Segurança: Garante a integridade dos tipos de dados entre diferentes sistemas.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-blue-300 italic">Quando Usar cada um?</h3>
+                    <ul class="list-disc list-inside space-y-2 opacity-90">
+                        <li>CSV: Apenas para troca pontual de volumes pequenos de dados ou exportação para utilizadores de Excel.</li>
+                        <li>Parquet: O padrão para qualquer pipeline de engenharia de dados, Data Lakes e arquiteturas analíticas modernas.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-200 py-8 text-center text-slate-500 text-sm">
+        <p>Parquet vs CSV: A evolução do armazenamento de dados em escala.</p>
+    </footer>
+
+</body>
+</html>
